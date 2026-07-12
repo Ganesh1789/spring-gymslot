@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+    <title>Login - Gym Slot Booking</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container" style="max-width: 450px;">
+    <h1>Account Login</h1>
+    
+    <div th:if="${param.error}" class="error">
+        Invalid username or password. Please try again.
+    </div>
+    
+    <div th:if="${param.success}" class="success">
+        Registration successful! Please login below.
+    </div>
+
+    <div th:if="${param.logout}" class="info">
+        You have been logged out successfully.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" style="width: 100%; margin-top: 0.5rem;">Sign In</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+        Don't have an account? <a th:href="@{/register}" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Register here</a>
+    </p>
+</div>
+</body>
+</html>

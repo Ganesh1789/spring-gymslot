@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+    <title>Gym Slot Booking - Slots</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{'/css/' + ${theme} + '.css'}" rel="stylesheet">
+</head>
+<body>
+<div class="navbar">
+    <div class="navbar-brand">
+        🏋️‍♂️ <span>GymSlot Booking</span>
+    </div>
+    <div class="navbar-links">
+        <span class="navbar-user">Welcome, <strong th:text="${#authentication.name}"></strong></span>
+        <form th:action="@{/slots/theme}" method="post" class="theme-switcher">
+            <select name="theme" onchange="this.form.submit()">
+                <option value="light" th:selected="${theme == 'light'}">☀️ Light</option>
+                <option value="dark" th:selected="${theme == 'dark'}">🌙 Dark</option>
+            </select>
+        </form>
+        <a th:href="@{/logout}" class="btn-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Gym Time Slots</h1>
+    
+    <!-- Slots overview grid -->
+    <div class="slots-grid">
+        <div th:each="s : ${slots}" class="slot-card">
+            <div class="slot-header">
+                <span class="slot-title" th:text="${s.name}">Morning</span>
+                <span class="slot-time" th:text="${s.timeRange}">6 AM - 8 AM</span>
+            </div>
+            <p class="slot-capacity">👥 Capacity: <strong th:text="${s.capacity}">20</strong> athletes</p>
+        </div>
+    </div>
+
+    <div th:if="${param.error}" class="error" th:text="${param.error[0]}">Error message</div>
+    <div th:if="${param.success}" class="success">Slot booked successfully!</div>
+    <div th:if="${param.cancelled}" class="success">Booking cancelled successfully!</div>
+
+    <div class="booking-section">
+        <!-- Booking Form -->
+        <div>
+            <h2>Book a Slot</h2>
+            <form th:action="@{/slots/book}" method="post">
+                <div class="form-group">
+                    <label for="slot">Select Time Slot</label>
+                    <select id="slot" name="slot" required>
+                        <option value="">-- Choose a Slot --</option>
+                        <option th:each="s : ${slots}"
+                                th:value="${s.name}"
+                                th:text="${s.name + ' (' + s.timeRange + ')'}"></option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bookingDate">Workout Date</label>
+                    <input type="date" id="bookingDate" name="bookingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="workoutType">Workout Activity</label>
+                    <select id="workoutType" name="workoutType" required>
+                        <option value="">-- Choose Activity --</option>
+                        <option value="Strength Training">🏋️‍♂️ Strength Training</option>
+                        <option value="Cardio Workout">🏃‍♂️ Cardio Workout</option>
+                        <option value="CrossFit / HIIT">🔥 CrossFit / HIIT</option>
+                        <option value="Yoga / Pilates">🧘‍♂️ Yoga / Pilates</option>
+                        <option value="Swimming">🏊‍♂️ Swimming</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes / Special Requests (Optional)</label>
+                    <textarea id="notes" name="notes" placeholder="Focus area (e.g., Legs, upper body, cardio stamina)..." rows="3"></textarea>
+                </div>
+
+                <button type="submit" style="width: 100%;">Book Workout Slot</button>
+            </form>
+        </div>
+
+        <!-- Bookings List -->
+        <div>
+            <h2>Your Schedule</h2>
+            <div th:if="${bookings.empty}" class="info" style="margin-top: 0;">
+                You have no scheduled workouts yet. Book one using the form!
+            </div>
+            
+            <div th:unless="${bookings.empty}" class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Slot</th>
+                        <th>Activity</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td style="white-space: nowrap;" th:text="${b.bookingDate}">2026-07-12</td>
+                        <td>
+                            <strong th:text="${b.slot.name}">Morning</strong><br>
+                            <small style="color: #888;" th:text="${b.slot.timeRange}">6 AM - 8 AM</small>
+                        </td>
+                        <td th:text="${b.workoutType}">Strength</td>
+                        <td style="font-size: 0.85rem;" th:text="${b.notes}">Leg day</td>
+                        <td>
+                            <form th:action="@{/slots/cancel}" method="post" onsubmit="return confirm('Are you sure you want to cancel this booking?');" style="margin:0;">
+                                <input type="hidden" name="bookingId" th:value="${b.id}">
+                                <button type="submit" class="btn btn-danger">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('bookingDate');
+        if (dateInput) {
+            const today = new Date();
+            const maxDate = new Date();
+            maxDate.setDate(today.getDate() + 7);
+            
+            // Format to YYYY-MM-DD local time zone
+            const offset = today.getTimezoneOffset();
+            const todayLocal = new Date(today.getTime() - (offset * 60 * 1000));
+            const maxLocal = new Date(maxDate.getTime() - (offset * 60 * 1000));
+            
+            const todayStr = todayLocal.toISOString().split('T')[0];
+            const maxDateStr = maxLocal.toISOString().split('T')[0];
+            
+            dateInput.min = todayStr;
+            dateInput.max = maxDateStr;
+            dateInput.value = todayStr;
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+    <title>Gym Slot Booking System</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container hero">
+    <h1>Gym Slot Booking System</h1>
+    <p class="hero-subtitle">Optimize your workouts. Book your preferred time slots, avoid the crowd, and track your fitness sessions easily.</p>
+    
+    <div class="cta-buttons" style="justify-content: center;">
+        <a th:href="@{/login}" class="btn">Login to Account</a>
+        <a th:href="@{/register}" class="btn btn-secondary">Register Now</a>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>📅 Advance Booking</h3>
+            <p>Secure your slot up to 7 days in advance. Never miss your session.</p>
+        </div>
+        <div class="feature-card">
+            <h3>⚖️ Capacity Controls</h3>
+            <p>Live tracking of slot limits to ensure a safe and comfortable environment.</p>
+        </div>
+        <div class="feature-card">
+            <h3>🌓 Personal Themes</h3>
+            <p>Switch between light and dark modes tailored to your screen preference.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
