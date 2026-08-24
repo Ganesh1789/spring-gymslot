@@ -1,0 +1,31 @@
+/* Stealth Theme — Cyber Cyan & Equinox Luxury Fitness Vibe */
+:root, [data-theme="stealth"] {
+    --primary: #00d2ff;
+    --primary-hover: #00b4db;
+    --primary-glow: rgba(0, 210, 255, 0.35);
+    --primary-light: rgba(0, 210, 255, 0.12);
+
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.3);
+
+    --warning: #f59e0b;
+    --danger: #ef4444;
+
+    --bg: #060b11;
+    --bg-surface: #0c141f;
+    --bg-card: #121c2b;
+    --bg-input: #080e17;
+    --bg-hover: #1a283d;
+
+    --text: #f0fdf4;
+    --text-secondary: #8da4be;
+    --text-muted: #5e738c;
+
+    --border: rgba(0, 210, 255, 0.15);
+    --border-hover: rgba(0, 210, 255, 0.45);
+}
+
+button[type="submit"]:not(.btn-secondary):not(.btn-danger), .btn-primary {
+    color: #060b11 !important;
+    font-weight: 800 !important;
+}

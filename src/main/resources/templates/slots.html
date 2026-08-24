@@ -1,150 +1,546 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
-    <title>Gym Slot Booking - Slots</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your gym training session reservations.">
+    <title>Schedule &amp; Bookings — GymSlot</title>
     <link th:href="@{/css/style.css}" rel="stylesheet">
-    <link th:href="@{'/css/' + ${theme} + '.css'}" rel="stylesheet">
+    <link id="themeStylesheet" th:href="@{'/css/' + ${theme == 'dark' ? 'dark' : 'light'} + '.css'}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+    <style>
+        .membership-card-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .schedule-subtabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.25rem;
+        }
+
+        .schedule-subtab-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: var(--transition);
+        }
+
+        .schedule-subtab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+    </style>
 </head>
+
 <body>
-<div class="navbar">
-    <div class="navbar-brand">
-        🏋️‍♂️ <span>GymSlot Booking</span>
-    </div>
-    <div class="navbar-links">
-        <span class="navbar-user">Welcome, <strong th:text="${#authentication.name}"></strong></span>
-        <form th:action="@{/slots/theme}" method="post" class="theme-switcher">
-            <select name="theme" onchange="this.form.submit()">
-                <option value="light" th:selected="${theme == 'light'}">☀️ Light</option>
-                <option value="dark" th:selected="${theme == 'dark'}">🌙 Dark</option>
-            </select>
-        </form>
-        <a th:href="@{/logout}" class="btn-logout">Logout</a>
-    </div>
-</div>
 
-<div class="container">
-    <h1>Gym Time Slots</h1>
-    
-    <!-- Slots overview grid -->
-    <div class="slots-grid">
-        <div th:each="s : ${slots}" class="slot-card">
-            <div class="slot-header">
-                <span class="slot-title" th:text="${s.name}">Morning</span>
-                <span class="slot-time" th:text="${s.timeRange}">6 AM - 8 AM</span>
+    <div class="app-layout">
+        <!-- ==================== LEFT SIDEBAR ==================== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <svg class="icon icon-lg" style="color: var(--primary);" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>GYMSLOT</span>
+                    <span class="brand-badge" style="font-size: 0.65rem;">MEMBER</span>
+                </div>
             </div>
-            <p class="slot-capacity">👥 Capacity: <strong th:text="${s.capacity}">20</strong> athletes</p>
-        </div>
+
+            <div class="sidebar-menu">
+                <div class="sidebar-section-title">NAVIGATION</div>
+
+                <a th:href="@{/slots}" class="sidebar-link active">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Schedule &amp; Book</span>
+                </a>
+
+                <button type="button" class="sidebar-nav-btn" onclick="scrollToBookings('upcomingTab')">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Active Bookings</span>
+                    <span class="sidebar-badge" th:text="${#lists.size(upcomingBookings)}">0</span>
+                </button>
+
+                <button type="button" class="sidebar-nav-btn" onclick="scrollToBookings('pastTab')">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Past History</span>
+                    <span class="sidebar-badge" th:text="${#lists.size(pastBookings)}">0</span>
+                </button>
+
+                <button type="button" class="sidebar-nav-btn" onclick="openUpgradeModal()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span> Upgrade Tier</span>
+                </button>
+
+                <div th:if="${username == 'admin'}" class="sidebar-section-title">ADMIN CONTROLS</div>
+
+                <a th:if="${username == 'admin'}" th:href="@{/admin}" class="sidebar-link"
+                    style="color: var(--primary); font-weight: 700;">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span> Switch to Owner Portal</span>
+                </a>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="user-avatar">🏋️</div>
+                    <div class="user-info">
+                        <div class="user-name"
+                            th:text="${user != null and user.fullName != null ? user.fullName : username}">Member Name
+                        </div>
+                        <div class="user-role"
+                            th:text="${user != null and user.membershipId != null ? user.membershipId : 'MEM-1001'} + ' • ' + ${user != null and user.membershipPlan != null ? user.membershipPlan : 'Gold'}">
+                            MEM-1001 • Gold</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions" style="flex-direction: column; gap: 0.5rem;">
+                    <!-- IOS-STYLE THEME TOGGLE SWITCH -->
+                    <div class="theme-switch-card" onclick="toggleGlobalTheme()" title="Toggle Dark/Light Mode">
+                        <div class="theme-switch-label">
+                            <span class="theme-mode-label" th:text="${theme == 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode'}">☀️ Light Mode</span>
+                        </div>
+                        <div class="ios-switch" th:classappend="${theme == 'dark' ? 'active' : ''}">
+                            <div class="ios-switch-thumb"></div>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/logout}" class="btn-logout-sidebar" style="width: 100%;">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Sign Out
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main class="main-content">
+            <!-- Inline Alerts -->
+            <div th:if="${errorMsg != null}" class="alert alert-error" style="margin-bottom: 1.5rem;"
+                th:text="${errorMsg}"></div>
+            <div th:if="${successMsg != null}" class="alert alert-success" style="margin-bottom: 1.5rem;"
+                th:text="${successMsg}"></div>
+            <div th:if="${cancelledMsg != null}" class="alert alert-error"
+                style="background: rgba(255, 69, 0, 0.1); border-color: rgba(255, 69, 0, 0.3); color: #ff8a65; margin-bottom: 1.5rem;"
+                th:text="${cancelledMsg}"></div>
+            <div th:if="${upgradedMsg != null}" class="alert alert-success" style="margin-bottom: 1.5rem;"
+                th:text="${upgradedMsg}"></div>
+
+            <!-- MY MEMBERSHIP PROFILE HERO CARD -->
+            <div class="membership-card-hero">
+                <div style="display: flex; align-items: center; gap: 1.25rem;">
+                    <div
+                        style="width: 52px; height: 52px; border-radius: var(--radius-full); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; box-shadow: 0 0 12px var(--primary-glow);">
+                        🏋️
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                            <h2 style="font-size: 1.25rem; font-weight: 800;"
+                                th:text="${user != null and user.fullName != null ? user.fullName : username}">Member
+                                Name</h2>
+                            <span
+                                style="font-size: 0.75rem; background: var(--primary-light); color: var(--primary); border: 1px solid var(--border); padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;"
+                                th:text="${user != null and user.membershipPlan != null ? user.membershipPlan : 'Active Plan'}">VIP
+                                Platinum</span>
+                        </div>
+                        <div
+                            style="font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <span>Member ID: <strong style="color: var(--text);"
+                                    th:text="${user != null and user.membershipId != null ? user.membershipId : 'MEM-1001'}">MEM-1001</strong></span>
+                            <span>Valid Until: <strong style="color: var(--text);"
+                                    th:text="${user != null and user.membershipExpiresAt != null ? user.membershipExpiresAt : 'Active'}">2027-01-01</strong></span>
+                            <span style="color: var(--accent); font-weight: 600;">(<span
+                                    th:text="${daysRemaining}">365</span> days remaining)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="button" class="btn btn-secondary"
+                        style="font-size: 0.85rem; padding: 0.6rem 1.25rem; display: flex; align-items: center; gap: 0.4rem;"
+                        onclick="openUpgradeModal()">
+                        ⚡ Upgrade Membership Plan
+                    </button>
+                </div>
+            </div>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Training Schedule &amp; Reservations</h1>
+                    <p class="page-subtitle">Select your preferred workout shift. <strong>Strict limit: 1 reservation
+                            per member per day.</strong></p>
+                </div>
+            </div>
+
+            <!-- Live Slots Grid -->
+            <div class="slots-grid">
+                <div th:each="s : ${slotViews}" class="slot-card">
+                    <div class="slot-header">
+                        <span class="slot-name" th:text="${s.name}">Morning</span>
+                        <span class="slot-badge" th:classappend="${s.badgeClass}"
+                            th:text="${s.badgeText}">Available</span>
+                    </div>
+
+                    <div class="slot-time">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span th:text="${s.timeRange}">6 AM - 8 AM</span>
+                    </div>
+
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" th:classappend="${s.fillClass}"
+                            th:style="'width: ' + ${s.percentage} + '%'"></div>
+                    </div>
+
+                    <div class="slot-meta">
+                        <span>Today's Bookings: <strong th:text="${s.bookedCount}">0</strong> / <span
+                                th:text="${s.capacity}">20</span></span>
+                        <span>Max Cap: <strong th:text="${s.capacity}">20</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;" class="booking-layout">
+                <!-- Form Column -->
+                <div class="card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                        <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Reserve Workout Slot
+                        </h3>
+                        <span
+                            style="font-size: 0.75rem; background: var(--primary-light); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">
+                            1 Session / Day Limit
+                        </span>
+                    </div>
+
+                    <form th:action="@{/slots/book}" method="post">
+                        <div class="form-group">
+                            <label for="slot">Select Time Slot</label>
+                            <select id="slot" name="slot" class="form-control form-control-no-icon" required>
+                                <option value="">Select an available slot...</option>
+                                <option th:each="s : ${slots}" th:value="${s.name}"
+                                    th:text="${s.name + ' (' + s.timeRange + ')'}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookingDate">Reservation Date</label>
+                            <input type="date" id="bookingDate" name="bookingDate"
+                                class="form-control form-control-no-icon" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="workoutType">Training Activity</label>
+                            <select id="workoutType" name="workoutType" class="form-control form-control-no-icon"
+                                required>
+                                <option value="">Select activity focus...</option>
+                                <option value="Strength Training">Strength &amp; Resistance</option>
+                                <option value="Cardio Workout">Cardio &amp; Endurance</option>
+                                <option value="CrossFit / HIIT">High-Intensity Conditioning (HIIT)</option>
+                                <option value="Yoga / Pilates">Flexibility &amp; Recovery</option>
+                                <option value="Swimming">Aquatic Training</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Special Notes (Optional)</label>
+                            <textarea id="notes" name="notes" class="form-control"
+                                placeholder="Specific focus area or equipment request..." rows="3"></textarea>
+                        </div>
+
+                        <button type="submit" style="width: 100%; padding: 0.85rem;">
+                            Confirm Reservation
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Schedule & History Column -->
+                <div id="userBookingsSection">
+                    <div class="card" style="padding: 0;">
+                        <div
+                            style="padding: 1.25rem 1.5rem 0.5rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700;">Your Training Sessions</h3>
+                        </div>
+
+                        <!-- Sub-tabs: Upcoming vs Past History -->
+                        <div class="schedule-subtabs">
+                            <button id="upcomingTabBtn" class="schedule-subtab-btn active"
+                                onclick="switchScheduleTab('upcomingTab', this)">
+                                Active &amp; Upcoming (<span th:text="${#lists.size(upcomingBookings)}">0</span>)
+                            </button>
+                            <button id="pastTabBtn" class="schedule-subtab-btn"
+                                onclick="switchScheduleTab('pastTab', this)">
+                                Past Workout History (<span th:text="${#lists.size(pastBookings)}">0</span>)
+                            </button>
+                        </div>
+
+                        <!-- UPCOMING BOOKINGS TAB -->
+                        <div id="upcomingTab" class="schedule-panel" style="display: block;">
+                            <div th:if="${upcomingBookings.empty}"
+                                style="padding: 3rem 1.5rem; text-align: center; color: var(--text-secondary);">
+                                <svg class="icon icon-xl" style="color: var(--text-muted); margin-bottom: 0.75rem;"
+                                    viewBox="0 0 24 24">
+                                    <path
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <p style="font-size: 0.95rem;">No upcoming workout sessions scheduled.</p>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Use the
+                                    form to book your next session (max 1/day).</p>
+                            </div>
+
+                            <div th:unless="${upcomingBookings.empty}" class="table-container"
+                                style="border: none; border-radius: 0;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time &amp; Slot</th>
+                                            <th>Activity</th>
+                                            <th>Status</th>
+                                            <th style="text-align: right;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="b : ${upcomingBookings}">
+                                            <td style="font-weight: 700;" th:text="${b.bookingDate}">2026-08-25</td>
+                                            <td>
+                                                <strong th:text="${b.slotName}">Morning</strong>
+                                                <span
+                                                    style="display: block; font-size: 0.75rem; color: var(--text-muted);"
+                                                    th:text="${b.slotTimeRange}">6 AM - 8 AM</span>
+                                            </td>
+                                            <td th:text="${b.workoutType}">Strength</td>
+                                            <td>
+                                                <span th:if="${b.status == 'ATTENDED'}"
+                                                    style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.15); color: var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">Attended</span>
+                                                <span th:unless="${b.status == 'ATTENDED'}"
+                                                    style="font-size: 0.75rem; background: var(--primary-light); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">Confirmed</span>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <form th:if="${b.status != 'ATTENDED'}" th:action="@{/slots/cancel}"
+                                                    method="post"
+                                                    onsubmit="return confirm('Cancel this workout reservation?');"
+                                                    style="margin:0; display: inline-block;">
+                                                    <input type="hidden" name="bookingId" th:value="${b.id}">
+                                                    <button type="submit" class="btn btn-danger"
+                                                        style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Cancel</button>
+                                                </form>
+                                                <span th:if="${b.status == 'ATTENDED'}"
+                                                    style="font-size: 0.8rem; color: var(--accent); font-weight: 700;">Completed</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- PAST BOOKINGS HISTORY TAB -->
+                        <div id="pastTab" class="schedule-panel" style="display: none;">
+                            <div th:if="${pastBookings.empty}"
+                                style="padding: 3rem 1.5rem; text-align: center; color: var(--text-secondary);">
+                                <p style="font-size: 0.9rem;">No past workout history found yet.</p>
+                            </div>
+
+                            <div th:unless="${pastBookings.empty}" class="table-container"
+                                style="border: none; border-radius: 0;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time &amp; Slot</th>
+                                            <th>Activity</th>
+                                            <th>Notes</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="b : ${pastBookings}">
+                                            <td style="font-weight: 600;" th:text="${b.bookingDate}">2026-08-20</td>
+                                            <td>
+                                                <strong th:text="${b.slotName}">Morning</strong>
+                                                <span
+                                                    style="display: block; font-size: 0.75rem; color: var(--text-muted);"
+                                                    th:text="${b.slotTimeRange}">6 AM - 8 AM</span>
+                                            </td>
+                                            <td th:text="${b.workoutType}">Cardio</td>
+                                            <td style="font-size: 0.85rem; color: var(--text-secondary);"
+                                                th:text="${b.notes != null ? b.notes : '—'}">—</td>
+                                            <td>
+                                                <span
+                                                    style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.15); color: var(--accent); padding: 0.2rem 0.4rem; border-radius: 4px; font-weight: 600;">Completed</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <div th:if="${param.error}" class="error" th:text="${param.error[0]}">Error message</div>
-    <div th:if="${param.success}" class="success">Slot booked successfully!</div>
-    <div th:if="${param.cancelled}" class="success">Booking cancelled successfully!</div>
+    <!-- ==================== UPGRADE MEMBERSHIP PLAN MODAL ==================== -->
+    <div id="upgradeModal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 700;">⚡ Upgrade Gym Membership</h3>
+                <button type="button" onclick="closeUpgradeModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            </div>
 
-    <div class="booking-section">
-        <!-- Booking Form -->
-        <div>
-            <h2>Book a Slot</h2>
-            <form th:action="@{/slots/book}" method="post">
-                <div class="form-group">
-                    <label for="slot">Select Time Slot</label>
-                    <select id="slot" name="slot" required>
-                        <option value="">-- Choose a Slot --</option>
-                        <option th:each="s : ${slots}"
-                                th:value="${s.name}"
-                                th:text="${s.name + ' (' + s.timeRange + ')'}"></option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="bookingDate">Workout Date</label>
-                    <input type="date" id="bookingDate" name="bookingDate" required>
-                </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5;">
+                Select your desired tier to upgrade your access, personal trainer perks, and priority booking window.
+            </p>
 
+            <form th:action="@{/slots/membership/upgrade}" method="post" id="upgradeForm">
                 <div class="form-group">
-                    <label for="workoutType">Workout Activity</label>
-                    <select id="workoutType" name="workoutType" required>
-                        <option value="">-- Choose Activity --</option>
-                        <option value="Strength Training">🏋️‍♂️ Strength Training</option>
-                        <option value="Cardio Workout">🏃‍♂️ Cardio Workout</option>
-                        <option value="CrossFit / HIIT">🔥 CrossFit / HIIT</option>
-                        <option value="Yoga / Pilates">🧘‍♂️ Yoga / Pilates</option>
-                        <option value="Swimming">🏊‍♂️ Swimming</option>
+                    <label for="targetPlan">Choose Upgrade Tier</label>
+                    <select id="targetPlan" name="targetPlan" class="form-control form-control-no-icon" required>
+                        <option value="1 Year VIP Platinum">1 Year VIP Platinum (Full 24/7 Access + Trainer)</option>
+                        <option value="6 Months Gold">6 Months Gold (All Shifts Access)</option>
+                        <option value="3 Months Silver">3 Months Silver (Standard Shifts)</option>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="notes">Notes / Special Requests (Optional)</label>
-                    <textarea id="notes" name="notes" placeholder="Focus area (e.g., Legs, upper body, cardio stamina)..." rows="3"></textarea>
+                <!-- PAYMENT GATEWAY COMING SOON NOTICE -->
+                <div
+                    style="background: var(--primary-light); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.35rem;">
+                        💳 Online Card / UPI Payment Gateway (Coming Soon)
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; margin: 0;">
+                        Instant online checkout via Stripe/Razorpay is currently in development. Clicking confirm will
+                        log your upgrade request; please complete payment via <strong>Cash or UPI QR at gym
+                            reception</strong> to activate.
+                    </p>
                 </div>
 
-                <button type="submit" style="width: 100%;">Book Workout Slot</button>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" style="width: 40%;"
+                        onclick="closeUpgradeModal()">Cancel</button>
+                    <button type="submit" style="width: 60%;">Confirm &amp; Pay at Desk</button>
+                </div>
             </form>
         </div>
-
-        <!-- Bookings List -->
-        <div>
-            <h2>Your Schedule</h2>
-            <div th:if="${bookings.empty}" class="info" style="margin-top: 0;">
-                You have no scheduled workouts yet. Book one using the form!
-            </div>
-            
-            <div th:unless="${bookings.empty}" class="table-responsive">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Slot</th>
-                        <th>Activity</th>
-                        <th>Notes</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="b : ${bookings}">
-                        <td style="white-space: nowrap;" th:text="${b.bookingDate}">2026-07-12</td>
-                        <td>
-                            <strong th:text="${b.slot.name}">Morning</strong><br>
-                            <small style="color: #888;" th:text="${b.slot.timeRange}">6 AM - 8 AM</small>
-                        </td>
-                        <td th:text="${b.workoutType}">Strength</td>
-                        <td style="font-size: 0.85rem;" th:text="${b.notes}">Leg day</td>
-                        <td>
-                            <form th:action="@{/slots/cancel}" method="post" onsubmit="return confirm('Are you sure you want to cancel this booking?');" style="margin:0;">
-                                <input type="hidden" name="bookingId" th:value="${b.id}">
-                                <button type="submit" class="btn btn-danger">Cancel</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
-</div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const dateInput = document.getElementById('bookingDate');
-        if (dateInput) {
-            const today = new Date();
-            const maxDate = new Date();
-            maxDate.setDate(today.getDate() + 7);
-            
-            // Format to YYYY-MM-DD local time zone
-            const offset = today.getTimezoneOffset();
-            const todayLocal = new Date(today.getTime() - (offset * 60 * 1000));
-            const maxLocal = new Date(maxDate.getTime() - (offset * 60 * 1000));
-            
-            const todayStr = todayLocal.toISOString().split('T')[0];
-            const maxDateStr = maxLocal.toISOString().split('T')[0];
-            
-            dateInput.min = todayStr;
-            dateInput.max = maxDateStr;
-            dateInput.value = todayStr;
+    <script>
+        function switchScheduleTab(panelId, btn) {
+            document.querySelectorAll('.schedule-panel').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.schedule-subtab-btn').forEach(b => b.classList.remove('active'));
+
+            const target = document.getElementById(panelId);
+            if (target) target.style.display = 'block';
+            if (btn) btn.classList.add('active');
         }
-    });
-</script>
+
+        function scrollToBookings(tab) {
+            const section = document.getElementById('userBookingsSection');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (tab === 'pastTab') {
+                const btn = document.getElementById('pastTabBtn');
+                if (btn) switchScheduleTab('pastTab', btn);
+            } else {
+                const btn = document.getElementById('upcomingTabBtn');
+                if (btn) switchScheduleTab('upcomingTab', btn);
+            }
+        }
+
+        function openUpgradeModal() {
+            document.getElementById('upgradeModal').style.display = 'flex';
+        }
+
+        function closeUpgradeModal() {
+            document.getElementById('upgradeModal').style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Date input constraints (Today to 7 days ahead)
+            const dateInput = document.getElementById('bookingDate');
+            if (dateInput) {
+                const today = new Date();
+                const maxDate = new Date();
+                maxDate.setDate(today.getDate() + 7);
+
+                const offset = today.getTimezoneOffset();
+                const todayLocal = new Date(today.getTime() - (offset * 60 * 1000));
+                const maxLocal = new Date(maxDate.getTime() - (offset * 60 * 1000));
+
+                dateInput.min = todayLocal.toISOString().split('T')[0];
+                dateInput.max = maxLocal.toISOString().split('T')[0];
+                dateInput.value = todayLocal.toISOString().split('T')[0];
+            }
+        });
+    </script>
+
 </body>
+
 </html>

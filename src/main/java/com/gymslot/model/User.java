@@ -1,14 +1,14 @@
 package com.gymslot.model;
 
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.DocumentReference;
 import org.springframework.data.mongodb.core.index.Indexed;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Document(collection = "users")
 @Getter
@@ -28,6 +28,16 @@ public class User {
     @Indexed(unique = true)
     private String email;
 
+    // Gym Membership Profile Details
+    private String membershipId;
+    private String fullName;
+    private String membershipPlan;
+    private LocalDate membershipExpiresAt;
+
+    // Self-Service Plan Upgrade Request
+    private String pendingUpgradePlan;
+    private LocalDateTime upgradeRequestedAt;
+
     @Builder.Default
     private String theme = "light";
 
@@ -38,7 +48,4 @@ public class User {
     @LastModifiedDate
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
-
-    @DocumentReference(lazy = true, mappedBy = "user")
-    private List<Booking> bookings;
 }

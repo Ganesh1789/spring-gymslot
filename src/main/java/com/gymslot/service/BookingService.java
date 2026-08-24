@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -33,23 +33,29 @@ public class BookingService {
             throw new RuntimeException("Cannot book a slot more than 7 days in advance");
         }
 
-        if (bookingRepository.existsByUserAndSlot_NameAndBookingDate(user, slotName, bookingDate)) {
-            throw new RuntimeException("You have already booked the slot '" + slotName + "' for " + bookingDate);
+        // STRICT 1 BOOKING PER DAY ENFORCEMENT
+        if (bookingRepository.existsByUserIdAndBookingDate(user.getId(), bookingDate)) {
+            throw new RuntimeException("Daily limit reached: You already have a reserved workout slot on " + bookingDate + ". Only 1 reservation is allowed per day.");
         }
 
         Slot slot = slotService.findByName(slotName);
 
-        long bookedCount = bookingRepository.countBySlotAndBookingDate(slot, bookingDate);
-        if (bookedCount >= slot.getCapacity()) {
-            throw new RuntimeException("The slot '" + slotName + "' is fully booked for " + bookingDate + " (Capacity: " + slot.getCapacity() + ")");
+        long bookedCount = bookingRepository.countBySlotNameAndBookingDate(slotName, bookingDate);
+        int cap = (slot.getCapacity() != null && slot.getCapacity() > 0) ? slot.getCapacity() : 20;
+        if (bookedCount >= cap) {
+            throw new RuntimeException("The slot '" + slotName + "' is fully booked for " + bookingDate + " (Capacity: " + cap + ")");
         }
 
         Booking booking = new Booking();
-        booking.setUser(user);
-        booking.setSlot(slot);
+        booking.setUserId(user.getId());
+        booking.setMemberName(user.getFullName() != null ? user.getFullName() : user.getUsername());
+        booking.setMemberId(user.getMembershipId() != null ? user.getMembershipId() : "MEM-" + user.getUsername());
+        booking.setSlotName(slotName);
+        booking.setSlotTimeRange(slot.getTimeRange());
         booking.setBookingDate(bookingDate);
         booking.setWorkoutType(workoutType);
         booking.setNotes(notes);
+        booking.setStatus("CONFIRMED");
 
         return bookingRepository.save(booking);
     }
@@ -58,14 +64,47 @@ public class BookingService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
 
-        if (!booking.getUser().getId().equals(user.getId())) {
+        if (!booking.getUserId().equals(user.getId())) {
             throw new RuntimeException("You are not authorized to cancel this booking");
         }
 
+        booking.setStatus("CANCELLED");
+        bookingRepository.delete(booking);
+    }
+
+    public void adminCancelBooking(String bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new RuntimeException("Booking not found"));
         bookingRepository.delete(booking);
     }
 
     public List<Booking> getUserBookings(User user) {
-        return bookingRepository.findByUser(user);
+        return bookingRepository.findByUserIdOrderByBookingDateDesc(user.getId());
+    }
+
+    public List<Booking> getUpcomingBookings(User user) {
+        LocalDate today = LocalDate.now();
+        return bookingRepository.findByUserIdOrderByBookingDateDesc(user.getId()).stream()
+                .filter(b -> b.getBookingDate() != null && !b.getBookingDate().isBefore(today))
+                .collect(Collectors.toList());
+    }
+
+    public List<Booking> getPastBookings(User user) {
+        LocalDate today = LocalDate.now();
+        return bookingRepository.findByUserIdOrderByBookingDateDesc(user.getId()).stream()
+                .filter(b -> b.getBookingDate() != null && b.getBookingDate().isBefore(today))
+                .collect(Collectors.toList());
+    }
+
+    public List<Booking> getAllBookings() {
+        return bookingRepository.findAllByOrderByBookingDateDesc();
+    }
+
+    public long getBookingCountForSlot(Slot slot, LocalDate date) {
+        return bookingRepository.countBySlotNameAndBookingDate(slot.getName(), date);
+    }
+
+    public long getTodayTotalBookings() {
+        return bookingRepository.countByBookingDate(LocalDate.now());
     }
 }

@@ -2,34 +2,97 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
-    <title>Gym Slot Booking System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GymSlot — Premium Gym Session & Time Slot Reservation Platform.">
+    <title>GymSlot — Precision Fitness Scheduling</title>
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link id="themeStylesheet" th:href="@{/css/light.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
 </head>
 <body>
-<div class="container hero">
-    <h1>Gym Slot Booking System</h1>
-    <p class="hero-subtitle">Optimize your workouts. Book your preferred time slots, avoid the crowd, and track your fitness sessions easily.</p>
-    
-    <div class="cta-buttons" style="justify-content: center;">
-        <a th:href="@{/login}" class="btn">Login to Account</a>
-        <a th:href="@{/register}" class="btn btn-secondary">Register Now</a>
-    </div>
 
-    <div class="features-grid">
-        <div class="feature-card">
-            <h3>📅 Advance Booking</h3>
-            <p>Secure your slot up to 7 days in advance. Never miss your session.</p>
+<!-- Navbar -->
+<nav class="navbar">
+    <a th:href="@{/}" class="navbar-brand">
+        <svg class="icon icon-lg" style="color: var(--primary);" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <span>GYMSLOT</span>
+        <span class="brand-badge">PRO</span>
+    </a>
+    <div class="navbar-links">
+        <!-- Top Right Theme Switch -->
+        <div class="header-theme-switch" onclick="toggleGlobalTheme()" title="Toggle Dark/Light Mode">
+            <span class="theme-mode-label">☀️ Light Mode</span>
+            <div class="ios-switch">
+                <div class="ios-switch-thumb"></div>
+            </div>
         </div>
-        <div class="feature-card">
-            <h3>⚖️ Capacity Controls</h3>
-            <p>Live tracking of slot limits to ensure a safe and comfortable environment.</p>
+
+        <a th:href="@{/login}" class="btn btn-secondary" style="padding: 0.5rem 1.25rem;">Sign In</a>
+        <a th:href="@{/register}" class="btn" style="padding: 0.5rem 1.25rem;">Get Started</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<header class="hero-wrapper">
+    <div style="max-width: 960px;">
+        <div class="hero-tag">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Real-Time Capacity Management
         </div>
-        <div class="feature-card">
-            <h3>🌓 Personal Themes</h3>
-            <p>Switch between light and dark modes tailored to your screen preference.</p>
+
+        <h1 class="hero-heading">
+            Precision Booking.<br>
+            Zero Queue Time.
+        </h1>
+
+        <p class="hero-subtitle">
+            Reserve your high-performance training slots in advance. Track real-time gym floor capacity, eliminate wait times, and optimize your workout schedule.
+        </p>
+
+        <div class="hero-actions">
+            <a th:href="@{/register}" class="btn" style="padding: 0.9rem 2rem; font-size: 1rem;">
+                Claim Your Membership
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a th:href="@{/login}" class="btn btn-secondary" style="padding: 0.9rem 2rem; font-size: 1rem;">
+                Member Portal
+            </a>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <h3>7-Day Advance Reservations</h3>
+                <p>Lock in peak workout hours before shifts fill up. Seamless schedule optimization.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <h3>Dynamic Floor Monitoring</h3>
+                <p>Live capacity indicators prevent congestion and guarantee private training space.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <h3>Enterprise Security</h3>
+                <p>Encrypted password hashing, persistent session defense, and atomic seat locking.</p>
+            </div>
         </div>
     </div>
-</div>
+</header>
+
+<footer class="footer">
+    <div>&copy; 2026 GymSlot Platform Inc. All rights reserved. Precision Fitness Engineering.</div>
+</footer>
+
 </body>
 </html>

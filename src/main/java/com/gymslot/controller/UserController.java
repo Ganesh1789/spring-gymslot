@@ -22,23 +22,29 @@ public class UserController {
 
     @GetMapping
     public String showRegistrationForm(Model model) {
-        model.addAttribute("user", new UserRegistrationDto());
+        UserRegistrationDto dto = new UserRegistrationDto();
+        model.addAttribute("user", dto);
+        model.addAttribute("registrationDto", dto);
+        model.addAttribute("attemptFailed", false);
         return "register";
     }
 
     @PostMapping
     public String registerUserAccount(
             @ModelAttribute("user") @Valid UserRegistrationDto registrationDto,
-            BindingResult result) {
+            BindingResult result,
+            Model model) {
 
         if (result.hasErrors()) {
+            model.addAttribute("attemptFailed", true);
             return "register";
         }
 
         try {
             userService.registerNewUser(registrationDto);
         } catch (RuntimeException e) {
-            result.rejectValue("username", "user.exists", e.getMessage());
+            model.addAttribute("attemptFailed", true);
+            model.addAttribute("registrationError", e.getMessage());
             return "register";
         }
 

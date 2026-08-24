@@ -1,0 +1,26 @@
+/* Dark Theme — Athletic Workout Vibe */
+:root, [data-theme="dark"] {
+    --primary: #ff4500;
+    --primary-hover: #e03d00;
+    --primary-glow: rgba(255, 69, 0, 0.35);
+    --primary-light: rgba(255, 69, 0, 0.12);
+
+    --accent: #f59e0b;
+    --accent-glow: rgba(245, 158, 11, 0.3);
+
+    --warning: #fbbf24;
+    --danger: #ef4444;
+
+    --bg: #0a0808;
+    --bg-surface: #140f0f;
+    --bg-card: #1c1515;
+    --bg-input: #0e0a0a;
+    --bg-hover: #261d1d;
+
+    --text: #fff5f5;
+    --text-secondary: #a89f9f;
+    --text-muted: #736b6b;
+
+    --border: rgba(255, 69, 0, 0.15);
+    --border-hover: rgba(255, 69, 0, 0.45);
+}

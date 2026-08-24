@@ -2,41 +2,95 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
-    <title>Login - Gym Slot Booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to your GymSlot member account.">
+    <title>Member Sign In — GymSlot</title>
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link id="themeStylesheet" th:href="@{/css/light.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
 </head>
 <body>
-<div class="container" style="max-width: 450px;">
-    <h1>Account Login</h1>
-    
-    <div th:if="${param.error}" class="error">
-        Invalid username or password. Please try again.
-    </div>
-    
-    <div th:if="${param.success}" class="success">
-        Registration successful! Please login below.
+
+<div class="auth-wrapper">
+    <!-- Left Hero Section -->
+    <div class="auth-hero">
+        <div class="auth-hero-pattern"></div>
+        <div style="position: relative; z-index: 2;">
+            <a th:href="@{/}" class="navbar-brand" style="margin-bottom: 3rem; display: inline-flex;">
+                <svg class="icon icon-lg" style="color: var(--primary);" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>GYMSLOT</span>
+            </a>
+            <h1 class="auth-hero-title">Elevate Your Training Experience.</h1>
+            <p class="auth-hero-text">Access your personal gym schedule, track session capacity, and manage reservations seamlessly.</p>
+        </div>
+        <div style="position: relative; z-index: 2; color: #94a3b8; font-size: 0.85rem;">
+            GYMSLOT Enterprise Security Enabled
+        </div>
     </div>
 
-    <div th:if="${param.logout}" class="info">
-        You have been logged out successfully.
-    </div>
+    <!-- Right Form Section -->
+    <div class="auth-form-side">
+        <!-- Top Right Theme Switch -->
+        <div style="position: absolute; top: 1.5rem; right: 2rem; z-index: 10;">
+            <div class="header-theme-switch" onclick="toggleGlobalTheme()" title="Toggle Dark/Light Mode">
+                <span class="theme-mode-label">☀️ Light Mode</span>
+                <div class="ios-switch">
+                    <div class="ios-switch-thumb"></div>
+                </div>
+            </div>
+        </div>
 
-    <form th:action="@{/login}" method="post">
-        <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2>Sign In to GymSlot</h2>
+                <p>Enter your credentials to manage your slots</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-error">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Invalid username or password.
+            </div>
+
+            <div th:if="${param.success}" class="alert alert-success">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                Registration successful. Please log in below.
+            </div>
+
+            <div th:if="${param.logout}" class="alert alert-error" style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); color: #a5b4fc;">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                You have been logged out.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <svg class="icon input-icon" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <svg class="icon input-icon" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" style="width: 100%; padding: 0.85rem; margin-top: 0.5rem;">
+                    Sign In to Portal
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a th:href="@{/register}">Activate Membership</a>
+            </div>
         </div>
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
-        </div>
-        <button type="submit" style="width: 100%; margin-top: 0.5rem;">Sign In</button>
-    </form>
-    
-    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
-        Don't have an account? <a th:href="@{/register}" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Register here</a>
-    </p>
+    </div>
 </div>
+
 </body>
 </html>

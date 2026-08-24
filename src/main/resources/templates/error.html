@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Error — GymSlot</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 1.5rem;">
+
+<div style="max-width: 640px; width: 100%; padding: 2.5rem; text-align: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+    <div style="width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--danger-light); color: var(--danger); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    
+    <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--danger);">System Exception</h2>
+    
+    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem; text-align: left;">
+        <p style="color: var(--danger); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem;"
+           th:text="${errorType != null ? errorType : 'Exception'}">Exception</p>
+        <p style="color: var(--text-primary); font-size: 0.875rem; word-break: break-word; margin: 0;"
+           th:text="${errorMessage != null ? errorMessage : 'An unexpected exception occurred during your request.'}">
+            An unexpected exception occurred during your request.
+        </p>
+        <pre th:if="${errorTrace != null}" style="margin-top: 0.75rem; font-size: 0.75rem; color: var(--text-muted); max-height: 150px; overflow-y: auto; background: var(--bg); padding: 0.5rem; border-radius: 4px; white-space: pre-wrap;" th:text="${errorTrace}"></pre>
+    </div>
+
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="javascript:history.back()" class="btn btn-secondary" style="width: 50%;">Return</a>
+        <a th:href="@{/slots}" class="btn" style="width: 50%;">Dashboard</a>
+    </div>
+</div>
+
+</body>
+</html>
